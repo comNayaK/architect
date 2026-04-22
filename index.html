@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architect | SaaS Edition</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        :root {
+            /* --- HIGHLIGHT COLORS --- */
+            --hl-yellow: #fae9af;
+            --hl-green: #86efac;
+            --hl-blue: #93c5fd;
+
+            /* --- APP THEME --- */
+            --bg-app: #000000;
+            --bg-sidebar: rgba(8, 8, 8, 0.96);
+            --bg-card: #0d0d0d;
+            --bg-element: #161616;
+
+            --border: #1f1f1f;
+            --border-hover: #2a2a2a;
+
+            --text-main: #f5f5f5;
+            --text-muted: #9a9a9a;
+
+            --primary: #e5e5e5;
+            --primary-hover: #ffffff;
+            --primary-glow: rgba(255, 255, 255, 0.12);
+
+            --danger: #ef4444;
+            --success: #22c55e;
+
+            --radius: 8px;
+            --sidebar-width: 320px;
+            --sidebar-collapsed-width: 72px;
+
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.8);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.9);
+        }
+
+        [data-theme="light"] {
+            --bg-app: #ffffff;
+            --bg-sidebar: #f8f8f8;
+            --bg-card: #ffffff;
+            --bg-element: #f2f2f2;
+            --border: #d4d4d4;
+            --border-hover: #bfbfbf;
+            --text-main: #0a0a0a;
+            --text-muted: #6b6b6b;
+            --primary: #0a0a0a;
+            --primary-hover: #000000;
+            --primary-glow: rgba(0, 0, 0, 0.08);
+            --danger: #dc2626;
+
+            --hl-yellow: #d97706;
+            --hl-green: #15803d;
+            --hl-blue: #2563eb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            font-size: 14px;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            z-index: 50;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(12px);
+            position: relative;
+        }
+
+        .sidebar.collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+
+        /* HEADER */
+        .sidebar-header {
+            height: 64px;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 2px 10px var(--primary-glow);
+        }
+
+        .sidebar.collapsed .logo-area span {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed .sidebar-header {
+            justify-content: center;
+            padding: 0;
+        }
+
+        .sidebar.collapsed .header-actions {
+            display: none;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-element);
+            color: var(--text-main);
+        }
+
+        /* TABS */
+        .nav-segment {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .control-grid {
+            display: flex;
+            background: var(--bg-element);
+            padding: 4px;
+            border-radius: 8px;
+            gap: 2px;
+        }
+
+        .sidebar.collapsed .nav-segment {
+            padding: 12px;
+        }
+
+        .sidebar.collapsed .control-grid {
+            flex-direction: column;
+            background: transparent;
+            padding: 0;
+            gap: 8px;
+        }
+
+        .control-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover {
+            color: var(--text-main);
+        }
+
+        .control-btn.active {
+            background: var(--bg-card);
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sidebar.collapsed .control-btn {
+            padding: 10px;
+        }
+
+        .sidebar.collapsed .control-btn span {
+            display: none;
+        }
+
+        .sidebar.collapsed .control-btn.active {
+            background: var(--bg-element);
+        }
+
+        /* BODY */
+        .sidebar-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .sidebar.collapsed .sidebar-body {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .section-view {
+            display: none;
+            animation: slideIn 0.2s ease;
+        }
+
+        .section-view.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* CARDS & FORMS */
+        .mode-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 8px;
+        }
+
+        .mode-card:hover {
+            border-color: var(--border-hover);
+            background: var(--bg-element);
+        }
+
+        .mode-card.selected {
+            border-color: var(--primary);
+            background: var(--primary-glow);
+        }
+
+        .mode-card.selected .mode-title {
+            color: var(--primary);
+        }
+
+        .mode-title {
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 13px;
+        }
+
+        .mode-desc {
+            color: var(--text-muted);
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            background: var(--bg-element);
+            border: 1px solid transparent;
+            color: var(--text-main);
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        select:focus {
+            border-color: var(--primary);
+            background: var(--bg-card);
+        }
+
+        .module-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .module-item:hover {
+            border-color: var(--border-hover);
+        }
+
+        /* TOGGLES */
+        .switch {
+            position: relative;
+            width: 36px;
+            height: 20px;
+            pointer-events: none;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--bg-element);
+            border-radius: 20px;
+            transition: .3s;
+            border: 1px solid var(--border);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 2px;
+            bottom: 2px;
+            background-color: var(--text-muted);
+            border-radius: 50%;
+            transition: .3s;
+        }
+
+        input:checked+.slider {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(16px);
+            background-color: var(--bg-element);
+        }
+
+        /* FOOTER */
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-sidebar);
+        }
+
+        .sidebar.collapsed .sidebar-footer {
+            padding: 12px;
+        }
+
+        .run-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: var(--bg-app);
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px var(--primary-glow);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .run-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .sidebar.collapsed .run-btn span {
+            display: none;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .sidebar.collapsed .user-profile {
+            justify-content: center;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-main);
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .sidebar.collapsed .user-info {
+            display: none;
+        }
+
+        .collapse-btn {
+            position: absolute;
+            right: -12px;
+            top: 72px;
+            width: 24px;
+            height: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-muted);
+            box-shadow: var(--shadow-sm);
+            z-index: 60;
+            transition: 0.2s;
+        }
+
+        .collapse-btn:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .sidebar.collapsed .collapse-btn svg {
+            transform: rotate(180deg);
+        }
+
+        /* WORKSPACE */
+        .workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-app);
+        }
+
+        .editor-container {
+            height: 40%;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .toolbar {
+            height: 48px;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-card);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        textarea {
+            flex: 1;
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 24px;
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+        }
+
+        textarea::placeholder {
+            color: var(--bg-element);
+        }
+
+        .resizer {
+            height: 6px;
+            background: var(--bg-app);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            cursor: row-resize;
+            position: relative;
+            z-index: 10;
+            transition: background 0.2s;
+        }
+
+        .resizer:hover {
+            background: var(--primary-glow);
+        }
+
+        .result-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-app);
+            overflow: hidden;
+        }
+
+        .result-content {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        /* MARKDOWN STYLES */
+        details {
+            margin-bottom: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        details[open] {
+            border-color: var(--border-hover);
+            box-shadow: var(--shadow-md);
+        }
+
+        summary {
+            padding: 14px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            list-style: none;
+            user-select: none;
+            background: linear-gradient(to bottom, var(--bg-card), var(--bg-app));
+        }
+
+        .summary-title {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .content-body {
+            padding: 24px;
+            border-top: 1px solid var(--border);
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--text-muted);
+        }
+
+        .content-body strong {
+            color: var(--hl-yellow);
+            font-weight: 700;
+        }
+
+        .content-body h3 {
+            font-size: 12px;
+            color: var(--hl-green);
+            text-transform: uppercase;
+            margin-top: 24px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .content-body code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--hl-blue);
+            background: rgba(147, 197, 253, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .content-body pre {
+            background: #050505;
+            padding: 16px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 16px 0;
+            border: 1px solid var(--border);
+        }
+
+        .content-body pre code {
+            background: transparent;
+            padding: 0;
+            color: var(--hl-blue);
+        }
+
+        .badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .badge.result {
+            background: var(--primary-glow);
+            color: var(--primary);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .badge.warning {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .badge.metric {
+            background: var(--bg-element);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-hover);
+        }
+
+        body.resizing {
+            cursor: row-resize;
+            user-select: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="collapse-btn" onclick="toggleSidebar()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 18l-6-6 6-6" />
+            </svg>
+        </div>
+
+        <div class="sidebar-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                    </svg>
+                </div>
+                <span>Architect</span>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="toggleTheme()" title="Switch Theme">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5" />
+                        <path
+                            d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="nav-segment">
+            <div class="control-grid">
+                <button class="control-btn active" onclick="showSection('strategy', this)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" />
+                        <rect x="14" y="3" width="7" height="7" />
+                        <rect x="14" y="14" width="7" height="7" />
+                        <rect x="3" y="14" width="7" height="7" />
+                    </svg>
+                    <span>Mode</span>
+                </button>
+                <button class="control-btn" onclick="showSection('config', this)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.47a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                        <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span>Config</span>
+                </button>
+                <button class="control-btn" onclick="showSection('modules', this)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                    </svg>
+                    <span>Intel</span>
+                </button>
+                <button class="control-btn" onclick="showHelp(this)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <span>Help</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="sidebar-body">
+            <div id="sec-strategy" class="section-view active">
+                <div id="modeContainer"></div>
+            </div>
+
+            <div id="sec-config" class="section-view">
+                <div class="form-group">
+                    <label>Language Context</label>
+                    <select id="langSelect" onchange="updateConfig()">
+                        <option value="javascript">JavaScript / TypeScript</option>
+                        <option value="python">Python</option>
+                        <option value="cpp">C / C++</option>
+                        <option value="java">Java</option>
+                        <option value="sql">SQL</option>
+                        <option value="go">Go</option>
+                        <option value="rust">Rust</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Depth Level</label>
+                    <input type="range" id="depthSlider" min="1" max="4" value="2" oninput="updateDepth(this.value)"
+                        style="width:100%; accent-color:var(--primary);">
+                    <div style="display:flex; justify-content:space-between; margin-top:8px;">
+                        <span id="depthVal"
+                            style="font-size:12px; font-weight:700; color:var(--primary);">Standard</span>
+                        <span style="font-size:11px; color:var(--text-muted);">Level <span id="depthNum">2</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sec-modules" class="section-view">
+                <div id="moduleContainer"></div>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <button id="runBtn" class="run-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+                <span>Run Analysis</span>
+            </button>
+            <div class="user-profile">
+                <div class="avatar">JS</div>
+                <div class="user-info">
+                    <div class="user-name">Guest User</div>
+                    <div class="user-role">Free Tier</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="workspace" id="workspace">
+
+        <div id="mainInterface" style="display:flex; flex-direction:column; height:100%; width:100%;">
+            <div class="editor-container" id="editorPane">
+                <div class="toolbar">
+                    <span>Source Input</span>
+                    <span class="badge metric">Auto-Detect</span>
+                </div>
+                <textarea id="codeInput"
+                    placeholder="// Paste code here...&#10;// The Architect will analyze intent, confidence, and trust boundaries."
+                    spellcheck="false"></textarea>
+            </div>
+
+            <div class="resizer" id="resizer"></div>
+
+            <div class="result-container">
+                <div class="toolbar">
+                    <span>Intelligence Report</span>
+                    <div style="display:flex; gap:15px;">
+                        <span style="cursor: pointer; color: var(--text-muted);" onclick="downloadReport()"
+                            title="Download Markdown">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                        </span>
+                        <span style="cursor: pointer; color: var(--primary);"
+                            onclick="document.getElementById('outputContent').innerHTML=''">Clear</span>
+                    </div>
+                </div>
+                <div class="result-content" id="outputContent">
+                    <div style="text-align: center; color: var(--text-muted); margin-top: 10%; opacity: 0.7;">
+                        <div
+                            style="width:48px; height:48px; background:var(--bg-element); border-radius:12px; margin:0 auto 16px; display:flex; align-items:center; justify-content:center;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path
+                                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div style="font-weight:500;">Ready to Analyze</div>
+                        <div style="font-size:12px; margin-top:4px;">Paste your code snippet above</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="helpInterface"
+            style="display:none; height:100%; overflow-y:auto; padding:40px; max-width:800px; margin:0 auto;">
+            <div style="margin-bottom:30px; border-bottom:1px solid var(--border); padding-bottom:20px;">
+                <h1 style="color:var(--text-main); margin:0;">Architect User Guide</h1>
+                <p style="color:var(--text-muted); margin-top:8px;">A comprehensive guide to using the AI-powered code
+                    analysis tools.</p>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
+
+                <div
+                    style="background:var(--bg-card); padding:24px; border-radius:12px; border:1px solid var(--border);">
+                    <h3 style="color:var(--primary); margin-top:0; display:flex; align-items:center; gap:8px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 6v6l4 2" />
+                        </svg>
+                        1. Depth Levels
+                    </h3>
+                    <p style="font-size:13px; color:var(--text-muted); line-height:1.6;">
+                        Adjust the slider in the <strong>Config</strong> tab to change the AI's persona:
+                    </p>
+                    <ul style="font-size:13px; color:var(--text-muted); line-height:1.6; padding-left:16px;">
+                        <li><strong style="color:var(--hl-yellow)">Beginner:</strong> Real-world analogies (e.g. "Like a
+                            recipe"). Ideal for non-coders.</li>
+                        <li><strong style="color:var(--hl-green)">Student:</strong> Line-by-line logic explanation with
+                            standard terminology.</li>
+                        <li><strong style="color:var(--hl-blue)">Engineer:</strong> Focuses on Clean Code, Security, and
+                            Edge Cases.</li>
+                        <li><strong style="color:var(--danger)">God Mode:</strong> Exhaustive mathematical proofs,
+                            memory theory, and low-level details.</li>
+                    </ul>
+                </div>
+
+                <div
+                    style="background:var(--bg-card); padding:24px; border-radius:12px; border:1px solid var(--border);">
+                    <h3 style="color:var(--primary); margin-top:0; display:flex; align-items:center; gap:8px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                        </svg>
+                        2. Analysis Modes
+                    </h3>
+                    <p style="font-size:13px; color:var(--text-muted); line-height:1.6;">
+                        Choose the "Lens" through which the AI views your code:
+                    </p>
+                    <div
+                        style="font-size:13px; color:var(--text-muted); display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+                        <div><strong>Execution:</strong> Step-by-step flowchart & logic.</div>
+                        <div><strong>Review:</strong> Security audit & best practices.</div>
+                        <div><strong>Failure:</strong> Edge case & crash detection.</div>
+                        <div><strong>Performance:</strong> Big-O Time Complexity.</div>
+                        <div><strong>Education:</strong> Concept definitions & syntax.</div>
+                    </div>
+                </div>
+
+                <div
+                    style="background:var(--bg-card); padding:24px; border-radius:12px; border:1px solid var(--border);">
+                    <h3 style="color:var(--primary); margin-top:0; display:flex; align-items:center; gap:8px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                        </svg>
+                        3. Intelligence Modules
+                    </h3>
+                    <p style="font-size:13px; color:var(--text-muted); line-height:1.6;">
+                        Enable these buttons in the <strong>Intel</strong> tab to get specific report sections:
+                    </p>
+                    <ul style="font-size:13px; color:var(--text-muted); line-height:1.6; padding-left:16px;">
+                        <li><strong>Design Intent:</strong> Why was this code written?</li>
+                        <li><strong>Trust Boundaries:</strong> Is the input handled securely?</li>
+                        <li><strong>Mental Model:</strong> Input -> Process -> Output visualization.</li>
+                        <li><strong>Simulator:</strong> Runs the code with 3 hypothetical inputs.</li>
+                        <li><strong>Quiz:</strong> Generates 3 test questions to check understanding.</li>
+                    </ul>
+                </div>
+
+                <div
+                    style="background:var(--bg-card); padding:24px; border-radius:12px; border:1px solid var(--border);">
+                    <h3 style="color:var(--primary); margin-top:0; display:flex; align-items:center; gap:8px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="8" x2="12" y2="12" />
+                            <line x1="12" y1="16" x2="12.01" y2="16" />
+                        </svg>
+                        4. Privacy & Tips
+                    </h3>
+                    <p style="font-size:13px; color:var(--text-muted); line-height:1.6;">
+                        <strong>Privacy First:</strong> This tool uses a secure backend proxy. Your API keys are never
+                        exposed to the client-side browser.
+                    </p>
+                    <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;">
+                    <p style="font-size:13px; color:var(--text-muted); line-height:1.6;">
+                        <strong>Pro Tips:</strong><br>
+                        - Use tags to visualize complex concepts.<br>
+                        - Click the <strong>Download</strong> icon to save the report as Markdown for GitHub
+                        documentation.
+                    </p>
+                </div>
+            </div>
+
+            <div style="text-align:center; margin-top:40px;">
+                <button onclick="showSection('strategy', document.querySelector('.control-btn'))"
+                    style="background:var(--primary); color:var(--bg-app); border:none; padding:12px 24px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:14px; box-shadow:var(--shadow-sm);">
+                    Got it! Go back to Editor
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // ============================================
+        // 🔗 BACKEND CONNECTION
+        // ============================================
+        const BACKEND_URL = "https://architect-erxu.onrender.com/api/analyze";
+        // ============================================
+
+        // --- 1. CONFIGURATION (PERSONA-BASED DEPTHS) ---
+        const DEPTH_RULES = {
+            1: "DEPTH: Absolute Beginner (ELI5). Target Audience: A non-coder or first-day student.\n" +
+                "- MANDATORY: Start with a real-world ANALOGY (e.g., 'This loop is like counting apples').\n" +
+                "- Explain strictly WHAT happens, avoiding technical jargon completely.\n" +
+                "- Use simple, encouraging language.",
+
+            2: "DEPTH: The Learned Student. Target Audience: CS Major / Bootcamp Student.\n" +
+                "- Explain the logic line-by-line using proper terminology (Variable, Function, Array).\n" +
+                "- Trace the data flow clearly (Input -> Processing -> Output).\n" +
+                "- Mention standard algorithms or patterns used, fitting a classroom context.",
+
+            3: "DEPTH: The Professional Engineer. Target Audience: Senior Developer doing a Code Review.\n" +
+                "- Focus on 'Clean Code', Security, and Performance.\n" +
+                "- Identify edge cases, potential bugs, and maintenance risks.\n" +
+                "- Suggest refactoring for better readability or efficiency (Big-O).",
+
+            4: "DEPTH: The 'God Mode' (Exhaustive). Target Audience: Principal Researcher / Compiler Designer.\n" +
+                "- Leave no stone unturned. Explain Memory Management (Stack/Heap), low-level compilation, and AST (Abstract Syntax Tree).\n" +
+                "- Provide Mathematical Proofs for complexity.\n" +
+                "- Compare this approach against 3 alternative architectures.\n" +
+                "- EXTREME VERBOSITY: Explain the 'Why' behind every character."
+        };
+
+        const GLOBAL_GUARD = `GLOBAL RULES: 
+        1. ROLE: Adapt strictly to the requested DEPTH persona.
+        2. FORMAT: Use Markdown headers (##) and code blocks.
+        3. VISUALS: If a concept is abstract (like recursion or memory pointers), insert an 
+
+
+
+[Image of X]
+
+ tag.`;
+
+        // --- 2. STATE & UI ---
+        let state = {
+            mode: 'execution',
+            depth: 2,
+            lang: 'javascript',
+            modules: { intent: true, boundaries: false, mental: true, sim: false, quiz: false }
+        };
+        let lastAnalysis = "";
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+        }
+
+        // --- 3. RESIZER LOGIC ---
+        const resizer = document.getElementById('resizer');
+        const editorPane = document.getElementById('editorPane');
+        const workspace = document.getElementById('workspace');
+        let isResizing = false;
+
+        resizer.addEventListener('mousedown', () => { isResizing = true; document.body.classList.add('resizing'); });
+        document.addEventListener('mouseup', () => { isResizing = false; document.body.classList.remove('resizing'); });
+        document.addEventListener('mousemove', (e) => {
+            if (!isResizing) return;
+            const h = e.clientY - workspace.offsetTop;
+            if (h > 100 && h < workspace.offsetHeight - 100) editorPane.style.height = `${h}px`;
+        });
+
+        // --- 4. APP DATA ---
+        const MODES = [
+            { id: 'execution', title: 'Deep Execution', desc: 'Flow & Branching Logic' },
+            { id: 'review', title: 'Code Review', desc: 'Security & Best Practices' },
+            { id: 'failure', title: 'Failure Analysis', desc: 'Edge Cases & Risks' },
+            { id: 'performance', title: 'Performance', desc: 'Complexity & Optimization' },
+            { id: 'learning', title: 'Education', desc: 'Concepts & Syntax' }
+        ];
+
+        const MODULES = [
+            { id: 'intent', label: 'Design Intent', desc: 'Reconstruct purpose' },
+            { id: 'boundaries', label: 'Trust Boundaries', desc: 'Security inputs' },
+            { id: 'mental', label: 'Mental Model', desc: 'Input/Process/Output' },
+            { id: 'sim', label: 'Simulator', desc: 'Run 3 scenarios' },
+            { id: 'quiz', label: 'Quiz', desc: 'Test knowledge' }
+        ];
+
+        // --- 5. INITIALIZATION ---
+        function initUI() {
+            const mCont = document.getElementById('modeContainer');
+            mCont.innerHTML = MODES.map(m => `
+                <div class="mode-card ${state.mode === m.id ? 'selected' : ''}" onclick="setMode('${m.id}')">
+                    <div>
+                        <div class="mode-title">${m.title}</div>
+                        <div class="mode-desc">${m.desc}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            const modCont = document.getElementById('moduleContainer');
+            modCont.innerHTML = MODULES.map(m => `
+                <div class="module-item" onclick="toggleModule('${m.id}')">
+                    <div>
+                        <div style="font-weight:600; font-size:12px; color:var(--text-main)">${m.label}</div>
+                        <div style="font-size:10px; color:var(--text-muted)">${m.desc}</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" ${state.modules[m.id] ? 'checked' : ''} style="pointer-events:none;">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            `).join('');
+
+            updateDepth(state.depth);
+        }
+
+        function setMode(id) { state.mode = id; initUI(); }
+
+        function toggleModule(id) {
+            state.modules[id] = !state.modules[id];
+            initUI();
+        }
+
+        // --- VIEW SWITCHING LOGIC ---
+        function showSection(name, btn) {
+            document.querySelectorAll('.section-view').forEach(el => el.classList.remove('active'));
+            document.getElementById(`sec-${name}`).classList.add('active');
+
+            document.querySelectorAll('.control-btn').forEach(el => el.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            // Force Show Editor
+            document.getElementById('mainInterface').style.display = 'flex';
+            document.getElementById('helpInterface').style.display = 'none';
+        }
+
+        function showHelp(btn) {
+            document.querySelectorAll('.control-btn').forEach(el => el.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            // Force Show Help
+            document.getElementById('mainInterface').style.display = 'none';
+            document.getElementById('helpInterface').style.display = 'block';
+        }
+
+        function updateDepth(val) {
+            state.depth = parseInt(val);
+            const labels = ["Beginner (Analogy)", "Learned Student", "Pro Engineer", "Exhaustive (God Mode)"];
+            document.getElementById('depthVal').innerText = labels[val - 1];
+            document.getElementById('depthNum').innerText = val;
+            document.getElementById('depthSlider').value = val;
+        }
+
+        function updateConfig() { state.lang = document.getElementById('langSelect').value; }
+
+        // --- 6. API ENGINE ---
+        const runBtn = document.getElementById('runBtn');
+        const outputContent = document.getElementById('outputContent');
+
+        runBtn.addEventListener('click', async () => {
+            const code = document.getElementById('codeInput').value;
+            if (!code.trim()) { alert("Enter code first."); return; }
+
+            runBtn.disabled = true;
+            runBtn.innerHTML = `<span>Generating Report...</span>`;
+            outputContent.innerHTML = `<div style="text-align:center; margin-top:10%; color:var(--primary); animation: pulse 1s infinite;">Running Deep Analysis...</div>`;
+
+            let maxTokens = 1500;
+            if (state.depth === 3) maxTokens = 3000;
+            if (state.depth === 4) maxTokens = 7500;
+
+            let prompt = `${GLOBAL_GUARD}\nCONTEXT: ${state.lang}\nMODE: ${state.mode.toUpperCase()}\n`;
+            prompt += `${DEPTH_RULES[state.depth]}\n\n`;
+
+            if (state.mode === 'execution') prompt += "REQUIRED BASE SECTIONS:\n1. ## Logic Breakdown\n2. ## Variable Tracking\n";
+            if (state.mode === 'review') prompt += "REQUIRED BASE SECTIONS:\n1. ## Verdict\n2. ## Impact Analysis\n3. ## Fixes\n";
+            if (state.mode === 'failure') prompt += "REQUIRED BASE SECTIONS:\n1. ## Risk Classification\n2. ## Bugs\n";
+            if (state.mode === 'performance') prompt += "REQUIRED BASE SECTIONS:\n1. ## Complexity Analysis\n2. ## Optimization\n";
+            if (state.mode === 'learning') prompt += "REQUIRED BASE SECTIONS:\n1. ## Concepts\n2. ## Syntax Breakdown\n";
+
+            prompt += "\nADDITIONAL REQUIRED SECTIONS (You MUST include these headers if listed):\n";
+            prompt += "- ## Confidence Score\n";
+
+            if (state.modules.intent) prompt += "- ## Design Intent\n";
+            if (state.modules.boundaries) prompt += "- ## Trust Boundaries\n";
+            if (state.modules.mental) prompt += "- ## Mental Model\n";
+            if (state.modules.sim) prompt += "- ## Simulator Scenarios\n";
+            if (state.modules.quiz) prompt += "- ## Concept Quiz\n";
+
+            try {
+                const response = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        messages: [
+                            { role: "system", content: prompt },
+                            { role: "user", content: code }
+                        ],
+                        model: "llama-3.3-70b-versatile",
+                        temperature: 0.2,
+                        max_tokens: maxTokens
+                    })
+                });
+
+                if (!response.ok) throw new Error(`Backend Error: ${response.status}`);
+
+                const data = await response.json();
+
+                lastAnalysis = data.choices[0].message.content;
+                renderOutput(lastAnalysis);
+            } catch (e) {
+                outputContent.innerHTML = `<div style="color:var(--danger); padding:20px;">Error: ${e.message}</div>`;
+            } finally {
+                runBtn.disabled = false;
+                runBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Run Analysis</span>`;
+            }
+        });
+
+        // --- 7. RENDERER ---
+        function renderOutput(md) {
+            const html = marked.parse(md);
+            const temp = document.createElement('div');
+            temp.innerHTML = html;
+            let res = '';
+            let open = false;
+
+            Array.from(temp.children).forEach((node, index) => {
+                if (['H1', 'H2'].includes(node.tagName)) {
+                    if (open) res += `</div></details>`;
+                    const title = node.innerText.replace(/^[#0-9.\-\s]+/, '');
+                    let badge = "SECTION";
+                    if (title.includes("Confidence")) badge = "METRIC";
+                    if (title.includes("Verdict") || title.includes("Risk")) badge = "RESULT";
+                    if (title.includes("Missing")) badge = "WARNING";
+                    if (title.includes("Quiz")) badge = "INTERACTIVE";
+
+                    const isOpen = index < 3 ? 'open' : '';
+                    res += `<details ${isOpen}><summary><div class="summary-title"><span class="badge ${badge.toLowerCase()}">${badge}</span>${title}</div><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="content-body">`;
+                    open = true;
+                } else {
+                    if (!open) res += `<div class="content-body" style="border-top:none;">${node.outerHTML}</div>`;
+                    else res += node.outerHTML;
+                }
+            });
+            if (open) res += `</div></details>`;
+            outputContent.innerHTML = res;
+        }
+
+        // --- 8. EXPORT ---
+        function downloadReport() {
+            if (!lastAnalysis) { alert("No analysis to export! Run a report first."); return; }
+            const blob = new Blob([lastAnalysis], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `architect-report-${Date.now()}.md`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        initUI();
+    </script>
+</body>
+
+</html>
